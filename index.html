@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amazon 运营新人培训系统</title>
+<meta name="description" content="面向零基础新人的 Amazon 亚马逊运营培训系统：跨境电商认知、后台操作、Listing、FBA、广告调控、数据分析、运营场景训练、新人考试、Amazon 官方知识库 + AI 学习助手。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#131921">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Amazon新人手册">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="appbar">
+  <button class="icon-btn" id="drawerBtn" aria-label="打开目录">☰</button>
+  <div class="brand"><span class="logo">amazon</span><span class="ttl">运营新人可视化手册</span></div>
+  <div class="grow"></div>
+  <div class="prog"><div class="bar"><i id="progBar"></i></div><span id="progTxt">0%</span></div>
+  <button class="btn ghost" id="installBtn" hidden>安装到桌面</button>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main id="view"></main>
+</div>
+
+<!-- AI 学习助手：默认收缩，只留右下角 🤖 小入口 -->
+<button class="ai-btn" id="aiBtn" type="button" aria-label="打开 AI 学习助手" aria-controls="aiPanel" aria-expanded="false" title="打开 AI 学习助手">
+  <span class="ai-ic">🤖</span>
+</button>
+<div class="ai-panel" id="aiPanel" role="dialog" aria-label="AI 运营新人教练" aria-modal="false" hidden>
+  <div class="ai-head">
+    <span class="ai-hic">🤖</span>
+    <div class="ai-headtxt">
+      <span class="ai-title">AI 运营新人教练</span>
+      <span class="ai-sub">课程库 → 官方库 · 查不到直说</span>
+    </div>
+    <button class="ai-min" id="aiMin" type="button" aria-label="收起对话窗口" title="收起">–</button>
+    <button class="ai-close" id="aiClose" type="button" aria-label="关闭对话窗口" title="关闭">✕</button>
+  </div>
+  <div class="ai-body" id="aiBody"></div>
+  <div class="ai-chips" id="aiChips"></div>
+  <form class="ai-form" id="aiForm" autocomplete="off">
+    <input id="aiInput" type="text" placeholder="例如：ASIN 是什么？去哪里看库存？">
+    <button type="submit">发送</button>
+  </form>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/viz.js"></script>
+<script src="js/data.js"></script>
+<script src="js/data0.js"></script>
+<script src="js/dataW.js"></script>
+<script src="js/data1.js"></script>
+<script src="js/data2.js"></script>
+<script src="js/data4.js"></script>
+<script src="js/data3.js"></script>
+<script src="js/data5.js"></script>
+<script src="js/quizextra.js"></script>
+<script src="js/dataOf.js"></script>
+<script src="js/dataCoach.js"></script>
+<script src="js/dataTrain.js"></script>
+<script src="js/dataExam.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

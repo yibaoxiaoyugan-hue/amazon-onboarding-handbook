@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AI 悬浮窗验收</title>
+<style>
+  body{margin:0;background:#e8eaed;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;display:flex;gap:16px;padding:12px;align-items:flex-start}
+  .box{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  iframe{border:0;display:block}
+  #out{position:fixed;left:0;bottom:0;margin:0;width:100%;max-height:34vh;overflow:auto;background:#0b1020;color:#7CFC9A;font:11px/1.5 Consolas,monospace;padding:8px 10px;white-space:pre-wrap;z-index:99}
+</style>
+</head>
+<body>
+<div class="box"><iframe id="d" src="../index.html" width="1200" height="760" title="desktop"></iframe></div>
+<div class="box"><iframe id="m" src="../index.html" width="390" height="760" title="mobile"></iframe></div>
+<pre id="out">running…</pre>
+
+<script>
+(function () {
+  var R = [];
+  function t(name, cond, extra) { R.push((cond ? 'PASS  ' : 'FAIL  ') + name + (extra ? '   [' + extra + ']' : '')); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function ready(fr) {
+    return new Promise(function (res) {
+      if (fr.contentDocument && fr.contentDocument.readyState === 'complete' && fr.contentWindow.AI) return res();
+      fr.addEventListener('load', function () { setTimeout(res, 300); });
+    });
+  }
+  function q(fr, sel) { return fr.contentDocument.querySelector(sel); }
+  function rect(fr, sel) { return q(fr, sel).getBoundingClientRect(); }
+
+  function probe(fr) {
+    var w = fr.contentWindow, d = fr.contentDocument;
+    var p = d.getElementById('aiPanel'), b = d.getElementById('aiBtn'), v = d.getElementById('view');
+    var cs = w.getComputedStyle(p), bs = w.getComputedStyle(b);
+    var pr = p.getBoundingClientRect(), br = b.getBoundingClientRect();
+    return {
+      hidden: p.hidden, display: cs.display, pos: cs.position, z: cs.zIndex, btnZ: bs.zIndex,
+      btnW: Math.round(br.width), btnH: Math.round(br.height),
+      btnRight: Math.round(w.innerWidth - br.right), btnBottom: Math.round(w.innerHeight - br.bottom),
+      panelW: Math.round(pr.width), panelH: Math.round(pr.height),
+      panelTop: Math.round(pr.top), panelRight: Math.round(w.innerWidth - pr.right),
+      panelBottom: Math.round(w.innerHeight - pr.bottom),
+      overlapFab: !(pr.right <= br.left || pr.left >= br.right || pr.bottom <= br.top || pr.top >= br.bottom),
+      viewW: Math.round(v.getBoundingClientRect().width),
+      docScrollW: d.documentElement.scrollWidth, innerW: w.innerWidth,
+      msgs: d.querySelectorAll('#aiBody .aimsg').length,
+      panelCount: d.querySelectorAll('#aiPanel').length,
+      btnExists: !!b, btnLabel: b.getAttribute('aria-label')
+    };
+  }
+  function click(fr, id) { fr.contentDocument.getElementById(id).click(); }
+
+  async function desktop(fr) {
+    var st = probe(fr), viewW0 = st.viewW, scrollW0 = st.docScrollW, msgs0 = st.msgs;
+    t('1 刷新后默认收缩（hidden + display:none）', st.hidden === true && st.display === 'none');
+    t('1 只留右下角小圆钮（≈56px）', st.btnW >= 48 && st.btnW <= 60 && st.btnRight <= 26 && st.btnBottom <= 26, st.btnW + 'px right=' + st.btnRight + ' bottom=' + st.btnBottom);
+    t('1 入口固定定位、层级高于侧栏与卡片', st.pos === 'fixed' && Number(st.z) >= 900 && Number(st.btnZ) >= 900, 'panel z=' + st.z);
+    t('1 默认不展开、不占主体（内容宽度=' + viewW0 + '）', st.panelW === 0 || st.hidden);
+
+    click(fr, 'aiBtn'); await wait(350);
+    st = probe(fr);
+    t('2 点击 🤖 展开', st.hidden === false && st.display === 'flex' && st.panelW > 300 && st.panelH > 300, st.panelW + '×' + st.panelH);
+    t('2 不挤压主体（内容宽度不变）', st.viewW === viewW0, viewW0 + ' → ' + st.viewW);
+    t('2 不产生横向滚动条', st.docScrollW <= st.innerW, st.docScrollW + '/' + st.innerW);
+    t('2 悬浮层与 🤖 入口不重叠（入口仍可点）', st.overlapFab === false);
+    t('2 面板完整留在视口内', st.panelTop >= 0 && st.panelRight >= 0 && st.panelBottom >= 0, 'top=' + st.panelTop + ' bottom=' + st.panelBottom);
+    t('2 展开后按钮 aria-expanded/label 正确', st.btnLabel.indexOf('收起') >= 0);
+
+    click(fr, 'aiBtn'); await wait(250);
+    st = probe(fr);
+    t('3 再次点击 🤖 收起', st.hidden === true && st.display === 'none');
+    t('6 收起后布局/滚动不受影响', st.viewW === viewW0 && st.docScrollW <= st.innerW);
+    t('6 收起后入口仍在', st.btnExists && st.btnW > 40);
+
+    click(fr, 'aiBtn'); await wait(200); click(fr, 'aiClose'); await wait(250);
+    st = probe(fr);
+    t('4 点 × 关闭窗口、🤖 入口保留', st.hidden === true && st.btnExists && st.btnW > 40);
+
+    click(fr, 'aiBtn'); await wait(250);
+    st = probe(fr);
+    t('5 关闭后再点 🤖 可恢复', st.hidden === false && st.display === 'flex');
+
+    click(fr, 'aiMin'); await wait(200);
+    st = probe(fr);
+    t('右上角「–」也可收起', st.hidden === true);
+
+    for (var i = 0; i < 6; i++) { click(fr, 'aiBtn'); await wait(50); click(fr, 'aiBtn'); await wait(50); }
+    st = probe(fr);
+    t('7 反复切换 6 轮后状态仍正确', st.hidden === true && st.btnExists);
+    t('7 没有重复创建窗口', st.panelCount === 1, 'panel=' + st.panelCount);
+
+    click(fr, 'aiBtn'); await wait(150);
+    var inp = fr.contentDocument.getElementById('aiInput');
+    inp.value = 'ACOS 太高怎么办？';
+    fr.contentDocument.getElementById('aiForm').dispatchEvent(new fr.contentWindow.Event('submit', { cancelable: true, bubbles: true }));
+    await wait(400);
+    var msgs1 = fr.contentDocument.querySelectorAll('#aiBody .aimsg').length;
+    t('8 提问能正常回答（会话未被打断）', msgs1 > msgs0, msgs0 + ' → ' + msgs1);
+    inp.value = '这是没发出去的草稿';
+    click(fr, 'aiBtn'); await wait(150); click(fr, 'aiBtn'); await wait(250);
+    var a = probe(fr), draft = fr.contentDocument.getElementById('aiInput').value;
+    t('8 收起/重开后聊天记录保留', a.msgs === msgs1, 'msgs=' + a.msgs);
+    t('8 收起/重开后输入框草稿保留', draft === '这是没发出去的草稿');
+    fr.contentDocument.getElementById('aiInput').value = '';
+    click(fr, 'aiBtn'); await wait(150);
+  }
+
+  async function mobile(fr) {
+    await wait(400);
+    var st = probe(fr);
+    t('9 手机端默认也是收缩入口', st.hidden === true && st.btnW >= 46 && st.btnW <= 58, st.btnW + 'px');
+    t('9 手机端入口不贴边（right=' + st.btnRight + ' bottom=' + st.btnBottom + '）', st.btnRight >= 8 && st.btnBottom >= 8);
+    click(fr, 'aiBtn'); await wait(350);
+    st = probe(fr);
+    t('9 手机端窗口展开且不超宽', st.hidden === false && st.panelW <= st.innerW && st.panelRight >= 0 && st.panelBottom >= 0, st.panelW + '×' + st.panelH);
+    t('9 手机端窗口与入口不重叠', st.overlapFab === false);
+    var ir = q(fr, '#aiInput').getBoundingClientRect(), sr = q(fr, '#aiForm button').getBoundingClientRect();
+    t('9 手机端输入框/发送按钮完整可见',
+      ir.width > 150 && ir.height >= 30 && ir.bottom <= fr.contentWindow.innerHeight &&
+      sr.width > 30 && sr.bottom <= fr.contentWindow.innerHeight,
+      'input=' + Math.round(ir.width) + '×' + Math.round(ir.height));
+    click(fr, 'aiBtn'); await wait(200);
+    st = probe(fr);
+    t('9 手机端再次点击可收起', st.hidden === true);
+  }
+
+  (async function () {
+    var d = document.getElementById('d'), m = document.getElementById('m');
+    await ready(d); await ready(m);
+    try { await desktop(d); } catch (e) { R.push('FAIL  桌面端执行异常: ' + e.message); }
+    try { await mobile(m); } catch (e) { R.push('FAIL  移动端执行异常: ' + e.message); }
+    var pass = R.filter(function (x) { return x.indexOf('PASS') === 0; }).length;
+    var fail = R.length - pass;
+    var txt = R.join('\n') + '\n\n结果：' + pass + ' 项通过 / ' + fail + ' 项失败\nRESULT ' + (fail ? 'FAIL' : 'PASS');
+    document.getElementById('out').textContent = txt;
+    document.title = 'RESULT ' + (fail ? 'FAIL' : 'PASS') + ' ' + pass + '/' + R.length;
+  })();
+})();
+</script>
+</body>
+</html>

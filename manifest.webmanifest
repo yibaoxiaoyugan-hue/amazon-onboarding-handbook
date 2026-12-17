@@ -1,0 +1,22 @@
+{
+  "name": "Amazon 运营新人可视化手册",
+  "short_name": "Amazon新人手册",
+  "description": "零基础也能看懂：Amazon 运营从市场调研到出单运营的完整流程，图示 + 操作 + 练习。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F6F7",
+  "theme_color": "#131921",
+  "categories": ["education", "business", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "后台地图", "short_name": "后台地图", "url": "./index.html#/m/m4" },
+    { "name": "练习中心", "short_name": "练习", "url": "./index.html#/practice" }
+  ]
+}
