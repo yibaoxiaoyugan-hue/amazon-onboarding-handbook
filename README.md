@@ -50,7 +50,7 @@ amazon-onboarding-handbook/
 │   ├── dataExam.js           # 新人考试 40 题
 │   ├── ai.js                 # 离线检索 + 四段式回答 + 悬浮窗交互
 │   └── app.js                # 路由 / 渲染 / 练习 / 进度 / 考试 / PWA 安装
-└── tools/                    # 自检脚本（伪 DOM 冒烟测试、SVG 校验、图标生成）
+└── tools/                    # 自检脚本（伪 DOM 冒烟测试、SVG 校验）
 ```
 
 ## 本地运行
